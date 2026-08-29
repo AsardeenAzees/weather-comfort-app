@@ -1,21 +1,14 @@
 import { Router } from "express";
 import { getWeather } from "../services/weatherService";
 import { calculateComfortIndex } from "../utils/comfortIndex";
+import { getCityIds } from "../services/cityService";
 
 const router = Router();
 
 router.get("/", async (_req, res) => {
   try {
-    const cityIds = [
-      "1248991",
-      "1850147",
-      "2644210",
-      "2988507",
-      "2147714",
-      "4930956",
-      "1796236",
-      "3143244",
-    ];
+
+    const cityIds = getCityIds();
 
     const results = await Promise.all(
       cityIds.map(async (cityId) => {
