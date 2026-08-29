@@ -28,7 +28,7 @@ function App() {
       setError(
         error instanceof Error
           ? error.message
-          : "Something went wrong while loading weather data."
+          : "Unable to load weather data."
       );
     } finally {
       setLoading(false);
@@ -41,9 +41,13 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Header cityCount={cities.length} />
+      <Header
+        cityCount={cities.length}
+        onRefresh={loadWeather}
+        loading={loading}
+      />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         {loading ? (
           <LoadingState />
         ) : error ? (
@@ -58,9 +62,11 @@ function App() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
-          <p>Weather data provided by OpenWeatherMap.</p>
-          <p>Comfort Index calculated by the backend.</p>
+        <div className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
+          <p>
+            Weather data by OpenWeatherMap · Comfort score calculated
+            server-side
+          </p>
         </div>
       </footer>
     </div>

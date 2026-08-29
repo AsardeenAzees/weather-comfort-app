@@ -1,29 +1,67 @@
+import { CloudSun, RefreshCw } from "lucide-react";
+
 interface HeaderProps {
   cityCount: number;
+  onRefresh: () => void;
+  loading: boolean;
 }
 
-export function Header({ cityCount }: HeaderProps) {
+export function Header({
+  cityCount,
+  onRefresh,
+  loading,
+}: HeaderProps) {
   return (
-    <header className="border-b border-slate-800 bg-slate-950 text-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        <div>
-          <p className="mb-2 text-xs font-semibold tracking-[0.2em] text-slate-400">
-            WEATHER ANALYTICS
-          </p>
+    <header className="relative overflow-hidden bg-slate-950 text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(59,130,246,0.14),transparent_35%)]" />
 
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Comfort Index
-          </h1>
+      <div className="relative mx-auto max-w-7xl px-5 py-7 sm:px-8 sm:py-10 lg:px-10">
+        <div className="flex items-start justify-between gap-6">
+          <div className="flex gap-4">
+            <div className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+              <CloudSun className="h-6 w-6 text-sky-300" />
+            </div>
 
-          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-            Compare real-time weather conditions and discover the most
-            comfortable cities.
-          </p>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                Weather Comfort
+              </p>
+
+              <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-4xl">
+                Find your ideal city
+              </h1>
+
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
+                Real-time weather conditions ranked by overall comfort.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-center sm:block">
+              <p className="text-lg font-bold">{cityCount}</p>
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                Cities
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              aria-label="Refresh weather data"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+            </button>
+          </div>
         </div>
 
-        <div className="hidden rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-center sm:block">
-          <p className="text-2xl font-bold">{cityCount}</p>
-          <p className="text-xs text-slate-400">Cities</p>
+        <div className="mt-5 flex items-center gap-2 text-xs text-slate-500">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Live weather data
         </div>
       </div>
     </header>

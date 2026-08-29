@@ -1,11 +1,31 @@
 export function LoadingState() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center">
-      <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" />
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div
+          key={index}
+          className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
+        >
+          <div className="flex justify-between">
+            <div className="h-3 w-8 rounded bg-slate-200" />
+            <div className="h-3 w-14 rounded bg-slate-200" />
+          </div>
 
-      <p className="mt-4 text-sm text-slate-500">
-        Loading weather data...
-      </p>
+          <div className="mt-7 h-6 w-32 rounded bg-slate-200" />
+
+          <div className="mt-2 h-3 w-20 rounded bg-slate-100" />
+
+          <div className="mt-7 h-12 w-24 rounded bg-slate-200" />
+
+          <div className="mt-6 h-2 rounded-full bg-slate-100" />
+
+          <div className="mt-7 grid grid-cols-3 gap-3">
+            <div className="h-8 rounded bg-slate-100" />
+            <div className="h-8 rounded bg-slate-100" />
+            <div className="h-8 rounded bg-slate-100" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
