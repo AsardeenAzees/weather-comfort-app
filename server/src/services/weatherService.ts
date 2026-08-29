@@ -1,4 +1,8 @@
 import axios from "axios";
+import {
+  getCachedWeather,
+  setCachedWeather,
+} from "../cache/weatherCache";
 
 interface WeatherData {
   id: number;
@@ -21,6 +25,15 @@ interface WeatherData {
 }
 
 export async function getWeather(cityId: string): Promise<WeatherData> {
+  const cachedData = getCachedWeather<WeatherData>(cityId);
+
+  if (cachedData) {
+    console.log(`Cache HIT: ${cityId}`);
+    return cachedData;
+  }
+
+  console.log(`Cache MISS: ${cityId}`);
+
   const apiKey = process.env.OPENWEATHER_API_KEY;
 
   if (!apiKey) {
@@ -37,6 +50,8 @@ export async function getWeather(cityId: string): Promise<WeatherData> {
       },
     }
   );
+
+  setCachedWeather(cityId, response.data);
 
   return response.data;
 }

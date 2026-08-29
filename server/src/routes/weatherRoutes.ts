@@ -2,8 +2,24 @@ import { Router } from "express";
 import { getWeather } from "../services/weatherService";
 import { calculateComfortIndex } from "../utils/comfortIndex";
 import { getCityIds } from "../services/cityService";
+import { getCacheStatus } from "../cache/weatherCache";
 
 const router = Router();
+
+router.get("/cache-status", (_req, res) => {
+  const cityIds = getCityIds();
+
+  const status = cityIds.map((cityId) => ({
+    cityId,
+    status: getCacheStatus(cityId),
+  }));
+
+  res.json({
+    success: true,
+    cacheDuration: "5 minutes",
+    data: status,
+  });
+});
 
 router.get("/", async (_req, res) => {
   try {
