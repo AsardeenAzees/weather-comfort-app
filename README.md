@@ -152,6 +152,16 @@ Cloudiness has the lowest weight because I considered it less important than the
 
 The values and weights are not intended to represent a scientific or medical comfort model. They are a simple, explainable scoring model created for this application.
 
+### Unit tests
+
+The Comfort Index function is covered by backend unit tests. They check that ideal conditions produce a high score, poor conditions produce a low score, the parameter weights are applied correctly, and the final result stays between 0 and 100.
+
+From the `server` folder:
+
+```bash
+npm test
+```
+
 ---
 
 ## Ranking
@@ -409,6 +419,8 @@ The dashboard was built using Tailwind CSS and is designed to work across deskto
 
 The layout changes based on the available screen width rather than using a separate mobile page.
 
+The dashboard supports light and dark mode.
+
 The main dashboard contains:
 
 * Header
@@ -483,7 +495,6 @@ The application depends on the availability and rate limits of the OpenWeatherMa
 If this were continued beyond the assessment, I would consider:
 
 * Redis for distributed caching
-* Unit tests for the Comfort Index calculation
 * More configurable Comfort Index preferences
 * Frontend sorting/filtering
 * Weather history and charts
