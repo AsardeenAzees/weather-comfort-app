@@ -17,6 +17,7 @@ createRoot(document.getElementById("root")!).render(
       useRefreshTokens
       authorizationParams={{
         redirect_uri: window.location.origin,
+        audience: import.meta.env.VITE_AUTH0_AUDIENCE,
       }}
       onRedirectCallback={() => {
         window.history.replaceState(

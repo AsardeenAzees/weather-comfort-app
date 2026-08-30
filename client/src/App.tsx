@@ -15,6 +15,7 @@ function App() {
   const {
     isAuthenticated,
     isLoading: authLoading,
+    getAccessTokenSilently,
   } = useAuth0();
 
   const [cities, setCities] = useState<CityWeather[]>([]);
@@ -26,7 +27,7 @@ function App() {
       setLoading(true);
       setError("");
 
-      const response = await fetchWeather();
+      const response = await fetchWeather(getAccessTokenSilently);
 
       setCities(response.data);
     } catch (error) {
@@ -40,7 +41,7 @@ function App() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getAccessTokenSilently]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -48,25 +49,14 @@ function App() {
     }
   }, [isAuthenticated, loadWeather]);
 
-  /*
-   * 1. Auth0 is still checking the login state.
-   */
   if (authLoading) {
     return <LoadingState />;
   }
 
-  /*
-   * 2. User is not authenticated.
-   *    Do NOT show the weather dashboard.
-   */
   if (!isAuthenticated) {
     return <LoginScreen />;
   }
 
-  /*
-   * 3. User is authenticated.
-   *    Show the normal weather dashboard.
-   */
   return (
     <div className="min-h-screen bg-slate-50">
       <Header
@@ -86,7 +76,6 @@ function App() {
         ) : (
           <>
             <SummaryCard topCity={cities[0]} />
-
             <WeatherGrid cities={cities} />
           </>
         )}

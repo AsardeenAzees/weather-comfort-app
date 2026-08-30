@@ -4,9 +4,11 @@ import { calculateComfortIndex } from "../utils/comfortIndex";
 import { getCityIds } from "../services/cityService";
 import { getCacheStatus } from "../cache/weatherCache";
 
+import { validateAccessToken } from "../middleware/authMiddleware";
+
 const router = Router();
 
-router.get("/cache-status", (_req, res) => {
+router.get("/cache", validateAccessToken, async (req, res) => {
   const cityIds = getCityIds();
 
   const status = cityIds.map((cityId) => ({
@@ -21,7 +23,7 @@ router.get("/cache-status", (_req, res) => {
   });
 });
 
-router.get("/", async (_req, res) => {
+router.get("/", validateAccessToken, async (req, res) => {
   try {
 
     const cityIds = getCityIds();
