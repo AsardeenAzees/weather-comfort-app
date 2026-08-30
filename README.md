@@ -1,32 +1,15 @@
+
 # Weather Comfort Analytics
 
-A full-stack weather analytics application that retrieves real-time weather data for multiple cities, calculates a custom Comfort Index, ranks cities from most comfortable to least comfortable, and presents the results through a responsive web interface.
+A full-stack weather analytics application built for the Fidenz Trainee Software Engineer assessment.
 
-The application also includes server-side caching and Auth0-based authentication with multi-factor authentication.
+The application fetches current weather data for a set of cities, calculates a custom Comfort Index for each city, ranks the cities based on the score, and displays the results through a responsive React interface.
 
----
-
-## Overview
-
-The application was developed as a full-stack solution with the following main responsibilities:
-
-- Read city codes from `cities.json`
-- Retrieve current weather data from OpenWeatherMap
-- Calculate a custom Comfort Index from 0–100
-- Rank cities based on their Comfort Index
-- Cache weather responses on the server for 5 minutes
-- Provide a cache-status/debug endpoint
-- Provide a responsive desktop and mobile UI
-- Protect the dashboard using Auth0 authentication
-- Support login, logout and MFA
-- Restrict access to authorized users
-
----
+Authentication and API access are handled using Auth0.
 
 ## Tech Stack
 
 ### Frontend
-
 - React
 - TypeScript
 - Vite
@@ -35,180 +18,93 @@ The application was developed as a full-stack solution with the following main r
 - Lucide React
 
 ### Backend
-
 - Node.js
 - Express
 - TypeScript
 - Axios
-- In-memory server-side caching
 
 ### External Services
-
 - OpenWeatherMap API
 - Auth0
 
----
-
-## Application Architecture
+## Project Structure
 
 ```text
-                    ┌─────────────────────┐
-                    │     Auth0           │
-                    │ Authentication/MFA  │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-┌──────────────────────────────────────────────────────┐
-│                    React Frontend                    │
-│                                                      │
-│  Login → Authenticated Dashboard → Weather Rankings  │
-└──────────────────────────┬───────────────────────────┘
-                           │
-                           │ HTTP + Access Token
-                           ▼
-┌──────────────────────────────────────────────────────┐
-│                Express Backend                       │
-│                                                      │
-│  Auth Middleware                                     │
-│       │                                              │
-│       ▼                                              │
-│  Weather Routes                                      │
-│       │                                              │
-│       ├── City Service                               │
-│       ├── Weather Service                            │
-│       └── Comfort Index                              │
-│                           │                          │
-│                           ▼                          │
-│                 5-Minute In-Memory Cache             │
-│                           │                          │
-└───────────────────────────┼──────────────────────────┘
-                            │
-                            ▼
-                  ┌───────────────────┐
-                  │ OpenWeatherMap API│
-                  └───────────────────┘
+weather-comfort-app/
+│
+├── client/
+│   └── src/
+│       ├── components/
+│       ├── services/
+│       ├── types/
+│       ├── App.tsx
+│       └── main.tsx
+│
+├── server/
+│   └── src/
+│       ├── cache/
+│       ├── middleware/
+│       ├── routes/
+│       ├── services/
+│       ├── utils/
+│       └── server.ts
+│
+├── cities.json
+├── .gitignore
+└── README.md
 ````
 
----
+## How it works
 
-# Features
-
-## 1. City Data Processing
-
-The application reads city information from the root-level `cities.json` file.
-
-The city codes are extracted and used to request weather information from OpenWeatherMap.
-
-The application processes at least 10 cities as required by the assignment.
-
----
-
-## 2. Weather Data Retrieval
-
-The backend retrieves current weather information from OpenWeatherMap using the city ID.
-
-The weather request uses metric units so temperatures are returned in Celsius and wind speed is returned in metres per second.
-
-The backend extracts the following information:
-
-* City ID
-* City name
-* Weather description
-* Temperature
-* Humidity
-* Wind speed
-* Cloudiness
-
-The OpenWeatherMap API key is stored in an environment variable and is never exposed to the frontend.
-
----
-
-# Comfort Index
-
-## Objective
-
-The Comfort Index is a custom score designed to represent how comfortable the current weather conditions are.
-
-The final score is always constrained to a value between:
+The application follows this flow:
 
 ```text
-0 – 100
+cities.json
+    ↓
+City IDs
+    ↓
+Backend requests weather data
+    ↓
+OpenWeatherMap API
+    ↓
+Weather data
+    ↓
+Comfort Index calculation
+    ↓
+Sort cities by score
+    ↓
+Authenticated React dashboard
 ```
 
-A higher score represents more comfortable conditions.
-
-The calculation is performed **on the backend**, rather than in the frontend.
+The Comfort Index calculation is performed on the backend. The frontend only receives the processed result and displays it.
 
 ---
 
-## Formula
+## Comfort Index
 
-Four weather parameters are used:
+The Comfort Index is a score between 0 and 100.
 
-| Parameter   | Weight | Ideal Value |
-| ----------- | ------ | ----------- |
-| Temperature | 40%    | 22°C        |
-| Humidity    | 30%    | 50%         |
-| Wind Speed  | 20%    | 3 m/s       |
-| Cloudiness  | 10%    | 30%         |
+A higher score means the current weather conditions are considered more comfortable according to the scoring model used in this application.
 
-Each parameter first produces an individual score from 0–100.
+I used four weather parameters:
 
-### Temperature Score
+| Parameter   | Weight |
+| ----------- | -----: |
+| Temperature |    40% |
+| Humidity    |    30% |
+| Wind Speed  |    20% |
+| Cloudiness  |    10% |
 
-```text
-Temperature Score =
-max(0, 100 - |temperature - 22| × 5)
-```
+The selected ideal values are:
 
-The ideal temperature is 22°C.
+* Temperature: 22°C
+* Humidity: 50%
+* Wind Speed: 3 m/s
+* Cloudiness: 30%
 
-A penalty is applied as the temperature moves away from this value.
+Each parameter is first converted into a score from 0 to 100 based on how close the current value is to its selected ideal value.
 
----
-
-### Humidity Score
-
-```text
-Humidity Score =
-max(0, 100 - |humidity - 50| × 2)
-```
-
-The ideal relative humidity is 50%.
-
-Humidity values further from this point receive a larger penalty.
-
----
-
-### Wind Score
-
-```text
-Wind Score =
-max(0, 100 - |windSpeed - 3| × 15)
-```
-
-The ideal wind speed is 3 m/s.
-
-Wind speed has a relatively strong penalty because stronger or unusually weak wind conditions can reduce perceived outdoor comfort.
-
----
-
-### Cloudiness Score
-
-```text
-Cloudiness Score =
-max(0, 100 - |cloudiness - 30|)
-```
-
-The selected ideal cloudiness is 30%.
-
-Cloudiness has the smallest weight because it is treated as a secondary comfort factor compared with temperature, humidity and wind.
-
----
-
-## Final Comfort Index
-
-The individual scores are combined using a weighted average:
+The final score is then calculated as a weighted combination of those individual scores.
 
 ```text
 Comfort Index =
@@ -218,238 +114,193 @@ Comfort Index =
   + Cloudiness Score  × 0.10
 ```
 
-The result is rounded to the nearest integer and constrained to the range 0–100.
+The final value is limited to the range 0–100.
+
+### Why these parameters?
+
+I chose these four parameters because they are available directly in the OpenWeatherMap response and together give a reasonable representation of general outdoor comfort.
+
+Temperature has the highest weight because it has the biggest direct effect on how comfortable the weather feels.
+
+Humidity is given the second-highest weight because the same temperature can feel very different depending on the humidity.
+
+Wind speed has a smaller influence. Moderate wind can be comfortable in warm conditions, while strong wind can make conditions less comfortable.
+
+Cloudiness has the lowest weight because I considered it less important than the other three factors for the overall comfort score.
+
+The values and weights are not intended to represent a scientific or medical comfort model. They are a simple, explainable scoring model created for this application.
 
 ---
 
-# Why These Weights?
+## Ranking
 
-The weighting was intentionally chosen to prioritize the factors that most directly affect perceived outdoor comfort.
-
-### Temperature — 40%
-
-Temperature has the largest influence because it is generally the most immediately noticeable weather factor.
-
-A temperature significantly above or below the selected comfortable range should therefore have a strong effect on the final score.
-
-### Humidity — 30%
-
-Humidity strongly affects how temperature feels.
-
-For example, high humidity can make warm conditions feel considerably less comfortable, while very low humidity can also reduce comfort.
-
-Therefore, humidity receives the second-highest weight.
-
-### Wind Speed — 20%
-
-Wind can improve comfort in some warm conditions but can also make cool conditions feel colder.
-
-It therefore has a meaningful influence without dominating the calculation.
-
-### Cloudiness — 10%
-
-Cloudiness is included as an additional environmental factor but receives the smallest weight.
-
-This prevents cloudiness from overpowering the more important temperature, humidity and wind measurements.
-
----
-
-# Design Trade-offs
-
-The Comfort Index is intentionally a simple and explainable scoring model rather than a complex meteorological model.
-
-### Simplicity vs. realism
-
-A more advanced model could include additional variables such as:
-
-* Visibility
-* Atmospheric pressure
-* Dew point
-* Rainfall
-* UV index
-* Feels-like temperature
-
-However, adding too many parameters would make the scoring model harder to understand and tune.
-
-The selected model focuses on four readily available weather parameters while maintaining an easy-to-explain scoring system.
-
-### Fixed ideal values vs. regional preferences
-
-The current model uses fixed ideal values.
-
-This makes the ranking deterministic and easy to compare across cities.
-
-A production system could potentially make the ideal values configurable based on:
-
-* Geographic region
-* Season
-* User preference
-* Activity type
-
-That would provide more personalized results but would also introduce additional complexity.
-
-### Weighted scoring vs. complex machine learning
-
-A weighted scoring model was selected instead of machine learning because the assignment requires a transparent custom metric.
-
-Every score can be traced back to the underlying weather values and weights, making the result easy to explain and debug.
-
----
-
-# Server-Side Caching
-
-The application implements server-side in-memory caching for weather API responses.
-
-Each city has its own cache entry.
-
-The cache uses a:
+After calculating the Comfort Index for each city, the backend sorts the results in descending order:
 
 ```text
-5-minute TTL
+Highest Comfort Score
+        ↓
+     Rank #1
+        ↓
+     Rank #2
+        ↓
+       ...
+        ↓
+Lowest Comfort Score
 ```
 
-### Cache flow
+The API response contains the rank together with the weather information and Comfort Index.
 
-```text
-Request weather for city
-          │
-          ▼
-     Check cache
-       /       \
-    HIT         MISS
-     │            │
-     ▼            ▼
- Return       Call OpenWeatherMap
- cached data        │
-                    ▼
-              Store response
-              for 5 minutes
-                    │
-                    ▼
-               Return data
-```
+For each city the application displays:
 
-When a valid cache entry exists, the backend returns the cached weather response instead of making another OpenWeatherMap request.
-
-When the cache entry is missing or expired, a new request is made to OpenWeatherMap and the response is stored in the cache.
-
-This reduces unnecessary external API requests and improves response efficiency.
-
----
-
-## Cache Status Endpoint
-
-A debug endpoint is provided to inspect the cache status for the configured cities.
-
-The endpoint reports:
-
-```text
-HIT
-MISS
-```
-
-and also exposes the configured cache duration.
-
-This makes it possible to verify that the caching behaviour is working during development and testing.
-
----
-
-# Authentication & Authorization
-
-The application uses Auth0 for authentication.
-
-Only authenticated users can access the weather dashboard.
-
-The authentication flow includes:
-
-* Auth0 login
-* Auth0 logout
-* Protected application dashboard
-* Access token based API authorization
-* Multi-factor authentication
-* Restricted user access
-
-The frontend stores the Auth0 configuration through environment variables rather than hard-coding credentials.
-
----
-
-# Responsive UI
-
-The frontend is implemented using React, TypeScript and Tailwind CSS.
-
-The UI is designed for:
-
-* Desktop screens
-* Tablet screens
-* Mobile screens
-
-The weather ranking cards adapt their layout according to the available screen width.
-
-The interface provides:
-
-* Overall ranking summary
-* City ranking cards
+* City name
+* Weather description
 * Temperature
-* Weather condition
 * Comfort score
+* Rank
 * Humidity
 * Wind speed
 * Cloudiness
-* Rank position
-* Refresh functionality
 
 ---
 
-# Project Structure
+## Weather Data
+
+The backend reads the city IDs from `cities.json` and requests the current weather information from OpenWeatherMap.
+
+The OpenWeatherMap API key is kept on the backend and is loaded through environment variables.
+
+The frontend does not directly call OpenWeatherMap.
+
+This keeps the external API key away from the browser and keeps the weather-data processing in one place.
+
+---
+
+## Caching
+
+Weather data is cached on the server for 5 minutes.
+
+The cache is maintained per city.
+
+The request flow is:
 
 ```text
-weather-comfort-app/
-│
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── services/
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   ├── main.tsx
-│   │   └── index.css
-│   │
-│   └── package.json
-│
-├── server/
-│   ├── src/
-│   │   ├── cache/
-│   │   ├── middleware/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── server.ts
-│   │
-│   ├── .env.example
-│   └── package.json
-│
-├── cities.json
-├── .gitignore
-└── README.md
+Request
+   ↓
+Check cache
+   ↓
+Cache HIT ─────→ Return cached weather
+   │
+   └── Cache MISS
+          ↓
+    Call OpenWeatherMap
+          ↓
+      Store result
+          ↓
+      Return result
 ```
 
+This avoids making an external OpenWeatherMap request every time the dashboard is refreshed.
+
+For this assignment I used an in-memory cache because the application is running as a single backend process and the requirement is relatively small.
+
+### Cache status
+
+A cache status endpoint is also available:
+
+```http
+GET /api/weather/cache
+```
+
+It returns the cache status for the configured city IDs, for example:
+
+```json
+{
+  "cityId": "4930956",
+  "status": "HIT"
+}
+```
+
+The endpoint also reports the configured cache duration.
+
+### Cache trade-off
+
+The main limitation of the current approach is that the cache exists only in the server process memory.
+
+If the server restarts, the cached data is lost.
+
+It also would not work as a shared cache if the application was running across multiple backend instances.
+
+For a larger production deployment, I would replace the in-memory cache with something such as Redis.
+
 ---
 
-# Setup Instructions
+## Authentication
 
-## Prerequisites
+Auth0 is used to protect the application.
 
-Install:
+Unauthenticated users are shown the login screen and cannot access the weather dashboard.
 
-* Node.js
-* npm
-* An OpenWeatherMap API key
-* An Auth0 application configured for the frontend
-* An Auth0 API configured for the backend
+After authentication, the frontend obtains an Auth0 access token and uses it when calling the protected backend API.
+
+The backend validates the access token before allowing access to the weather endpoints.
+
+The application currently supports:
+
+* Login
+* Logout
+* Protected dashboard
+* Protected weather API
+* Auth0 MFA
+
+The Auth0 configuration is kept in environment variables.
 
 ---
 
-## 1. Clone the repository
+## Environment Variables
+
+### Backend
+
+Create:
+
+```text
+server/.env
+```
+
+Example:
+
+```env
+PORT=5000
+OPENWEATHER_API_KEY=your_openweathermap_api_key
+
+AUTH0_DOMAIN=your_auth0_domain
+AUTH0_AUDIENCE=your_auth0_api_identifier
+```
+
+Do not commit the actual `.env` file to GitHub.
+
+### Frontend
+
+Create:
+
+```text
+client/.env
+```
+
+Example:
+
+```env
+VITE_AUTH0_DOMAIN=your_auth0_domain
+VITE_AUTH0_CLIENT_ID=your_auth0_client_id
+VITE_AUTH0_AUDIENCE=your_auth0_api_identifier
+```
+
+The actual environment values are not included in this repository.
+
+---
+
+## Running the project locally
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/AsardeenAzees/weather-comfort-app.git
@@ -457,64 +308,16 @@ git clone https://github.com/AsardeenAzees/weather-comfort-app.git
 cd weather-comfort-app
 ```
 
----
-
-# 2. Configure the Backend
-
-Navigate to the server:
+### 2. Install backend dependencies
 
 ```bash
 cd server
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Create a `.env` file:
+Configure the backend `.env` file as described above.
 
-```text
-PORT=5000
-OPENWEATHER_API_KEY=your_openweathermap_api_key
-```
-
-Do not commit the `.env` file to the repository.
-
-The repository includes `.env.example` as a reference.
-
----
-
-# 3. Configure the Frontend
-
-Open another terminal and navigate to:
-
-```bash
-cd client
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create a `.env` file containing the Auth0 configuration used by the application:
-
-```text
-VITE_AUTH0_DOMAIN=your_auth0_domain
-VITE_AUTH0_CLIENT_ID=your_auth0_client_id
-VITE_AUTH0_AUDIENCE=your_auth0_api_identifier
-```
-
-Replace the values with the corresponding Auth0 configuration.
-
----
-
-# 4. Start the Backend
-
-From the `server` directory:
+Start the backend:
 
 ```bash
 npm run dev
@@ -526,165 +329,150 @@ The backend runs on:
 http://localhost:5000
 ```
 
----
+### 3. Install frontend dependencies
 
-# 5. Start the Frontend
+Open another terminal:
 
-From the `client` directory:
+```bash
+cd client
+npm install
+```
+
+Configure the frontend `.env` file.
+
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Vite will provide the local frontend URL, normally:
+The frontend will normally be available at:
 
 ```text
 http://localhost:5173
 ```
 
-Open the URL in a browser.
-
 ---
 
-# API Endpoints
+## API
 
-## Weather
+### Get weather rankings
 
 ```http
 GET /api/weather
 ```
 
-Returns the weather information, Comfort Index and ranking for all configured cities.
+This endpoint:
 
-Example:
+1. Reads the configured city IDs.
+2. Gets weather data.
+3. Uses the cache when available.
+4. Calculates the Comfort Index.
+5. Sorts the cities by score.
+6. Returns the ranked results.
 
-```text
-http://localhost:5000/api/weather
-```
-
----
-
-## Cache Status
+### Check cache status
 
 ```http
-GET /api/weather/cache-status
+GET /api/weather/cache
 ```
 
-Returns the cache status for the configured cities.
-
-Example:
-
-```text
-http://localhost:5000/api/weather/cache-status
-```
+This endpoint is mainly useful for checking whether the server is returning cached data or requesting fresh data.
 
 ---
 
-# Error Handling
+## Responsive UI
 
-The backend returns an HTTP 500 response when weather processing fails.
+The dashboard was built using Tailwind CSS and is designed to work across desktop and mobile screen sizes.
 
-The frontend provides:
+The layout changes based on the available screen width rather than using a separate mobile page.
 
+The main dashboard contains:
+
+* Header
+* Best-ranked city summary
+* City ranking cards
+* Comfort scores
+* Weather information
+* Refresh action
 * Loading state
 * Error state
-* Retry functionality
-* Authentication state handling
-
-If an authenticated API request fails because the session is no longer valid, the frontend can notify the user that the session needs to be refreshed.
 
 ---
 
-# Security Considerations
+## Design Decisions and Trade-offs
 
-* OpenWeatherMap API credentials are stored server-side.
-* Secrets are provided through environment variables.
-* Authentication is handled through Auth0.
-* The weather dashboard is protected behind authentication.
-* API access is protected using authentication middleware.
-* `.env` files are excluded from source control.
-* Auth0 access tokens are used for authorized API requests.
+### Backend calculation
 
----
+The Comfort Index is calculated on the backend instead of the frontend.
 
-# Known Limitations
+This keeps the scoring logic in one place and prevents the frontend from having to reproduce the calculation.
+
+It also makes the API response useful for other clients in the future.
+
+### Simple scoring model
+
+I chose a weighted scoring model instead of a more complicated algorithm.
+
+The main reason was to keep the result understandable.
+
+For any city, it is possible to look at the temperature, humidity, wind and cloudiness values and understand how they contribute to the final score.
+
+A more advanced model could produce a more realistic comfort measurement, but it would also make the calculation harder to explain and maintain.
 
 ### In-memory cache
 
-The current cache is stored in the backend process memory.
+The in-memory cache keeps the implementation simple and is enough for the current single-server application.
 
-This means cached data is lost when the server restarts.
+A distributed cache would be more appropriate for a production system with multiple backend instances.
 
-For a production-scale deployment, a distributed cache such as Redis could be used.
+---
 
-### Single-server cache
+## Known Limitations
 
-Because the cache is process-local, multiple backend instances would not share the same cache.
+There are a few limitations in the current implementation.
 
-A shared cache would be more appropriate for horizontally scaled deployments.
+### In-memory cache
 
-### Fixed comfort model
+Cached values are lost when the backend process restarts.
 
-The Comfort Index uses fixed ideal values and weights.
+### Single-server design
 
-Different users or geographic regions may have different perceptions of comfortable weather.
+The cache is local to the backend process, so multiple server instances would not share cached values.
+
+### Fixed Comfort Index values
+
+The ideal weather values and weights are fixed in the current implementation.
+
+Different users may have different opinions about what comfortable weather means.
 
 ### Current weather only
 
-The application currently focuses on current weather conditions rather than historical or forecast data.
+The application currently uses current weather conditions rather than historical weather or forecast data.
 
-### External API dependency
+### OpenWeatherMap dependency
 
-Weather data depends on OpenWeatherMap availability and API limits.
+The application depends on the availability and rate limits of the OpenWeatherMap API.
 
 ---
 
-# Future Improvements
+## Possible Improvements
 
-The following features could be added in a future version:
+If this were continued beyond the assessment, I would consider:
 
-* Redis-based distributed caching
-* Automated unit tests for the Comfort Index
-* Configurable comfort preferences
-* Weather forecasts
-* Historical weather trends
-* Frontend filtering and sorting
-* Weather trend graphs
-* Dark mode
+* Redis for distributed caching
+* Unit tests for the Comfort Index calculation
+* More configurable Comfort Index preferences
+* Frontend sorting/filtering
+* Weather history and charts
+* Forecast data
 * Production deployment
-* Automated CI/CD pipeline
+* CI/CD pipeline
 
 ---
 
-# Assignment Requirements Covered
+## Repository
 
-| Requirement                | Implementation              |
-| -------------------------- | --------------------------- |
-| Read city codes            | `cities.json`               |
-| Minimum 10 cities          | Configured city list        |
-| OpenWeatherMap integration | Backend weather service     |
-| Custom Comfort Index       | Backend scoring utility     |
-| Score 0–100                | Weighted scoring + clamping |
-| City ranking               | Backend sorting             |
-| Server-side caching        | 5-minute in-memory cache    |
-| Cache status endpoint      | `/api/weather/cache-status` |
-| Responsive UI              | React + Tailwind CSS        |
-| Authentication             | Auth0                       |
-| Authorization              | Protected API/dashboard     |
-| MFA                        | Auth0 MFA                   |
-| Login / Logout             | Implemented                 |
-| Documentation              | This README                 |
-
----
-
-## Author
-
-**Asardeen Azees**
-
-Full Stack Weather Analytics Assignment
-
-Repository:
+GitHub:
 
 [https://github.com/AsardeenAzees/weather-comfort-app](https://github.com/AsardeenAzees/weather-comfort-app)
-
-```
