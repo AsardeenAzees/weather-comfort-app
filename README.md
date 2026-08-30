@@ -7,6 +7,10 @@ The application fetches current weather data for a set of cities, calculates a c
 
 Authentication and API access are handled using Auth0.
 
+![Login Page](image.png)
+
+![Weather Analytics Dashboard](image-1.png)
+
 ## Tech Stack
 
 ### Frontend
