@@ -19,6 +19,10 @@ Auth0 login page used to authenticate users before accessing the application.
 
 ![Login Page](image.png)
 
+![alt text](image-4.png)
+
+![MFA Authenticator option](image-5.png)
+
 ### Weather Analytics Dashboard - Dark Mode
 Main dashboard showing ranked city weather conditions in dark mode.
 
