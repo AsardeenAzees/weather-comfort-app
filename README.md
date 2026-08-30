@@ -7,11 +7,27 @@ The application fetches current weather data for a set of cities, calculates a c
 
 Authentication and API access are handled using Auth0.
 
-![alt text](image-2.png)
+## Screenshots
+
+### Project Structure
+Shows the main client and server structure of the application.
+
+![Project structure](image-2.png)
+
+### Login Page
+Auth0 login page used to authenticate users before accessing the application.
 
 ![Login Page](image.png)
 
-![Weather Analytics Dashboard](image-1.png)
+### Weather Analytics Dashboard - Dark Mode
+Main dashboard showing ranked city weather conditions in dark mode.
+
+![Weather Analytics Dashboard - Dark Mode](image-3.png)
+
+### Weather Analytics Dashboard - Light Mode
+Main dashboard showing ranked city weather conditions in light mode.
+
+![Weather Analytics Dashboard - Light Mode](image-1.png)
 
 ## Tech Stack
 
