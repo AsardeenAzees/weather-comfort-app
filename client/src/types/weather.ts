@@ -14,3 +14,20 @@ export interface WeatherResponse {
   success: boolean;
   data: CityWeather[];
 }
+
+export interface TemperaturePoint {
+  time: string;
+  timestamp: number;
+  temperature: number;
+}
+
+export interface CityForecast {
+  cityId: number;
+  cityName: string;
+  points: TemperaturePoint[];
+}
+
+export interface ForecastResponse {
+  success: boolean;
+  data: CityForecast;
+}

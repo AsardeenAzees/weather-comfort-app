@@ -1,13 +1,19 @@
 import { LogIn, ShieldCheck } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
+import { ThemeToggle } from "../ThemeToggle";
+
 export function LoginScreen() {
   const { loginWithRedirect } = useAuth0();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-5">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-50 px-5 dark:bg-slate-950">
+      <div className="absolute right-5 top-5">
+        <ThemeToggle variant="light" />
+      </div>
+
       <div className="w-full max-w-md">
-        <div className="rounded-3xl border border-white/10 bg-white p-8 shadow-2xl sm:p-10">
+        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-white/10 sm:p-10">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-950">
             <ShieldCheck className="h-6 w-6 text-white" />
           </div>

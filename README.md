@@ -255,6 +255,7 @@ The application currently supports:
 * Protected dashboard
 * Protected weather API
 * Auth0 MFA
+* Dark mode
 
 The Auth0 configuration is kept in environment variables.
 
@@ -356,6 +357,28 @@ The frontend will normally be available at:
 http://localhost:5173
 ```
 
+### 4. Run Comfort Index tests
+
+```bash
+cd server
+npm test
+```
+
+Backend typecheck:
+
+```bash
+cd server
+npm run typecheck
+```
+
+Frontend lint and production build:
+
+```bash
+cd client
+npm run lint
+npm run build
+```
+
 ---
 
 ## API
@@ -383,6 +406,56 @@ GET /api/weather/cache
 
 This endpoint is mainly useful for checking whether the server is returning cached data or requesting fresh data.
 
+### Get temperature forecast
+
+```http
+GET /api/weather/:cityId/forecast
+```
+
+This endpoint returns the OpenWeatherMap 5-day / 3-hour forecast for a configured city. The frontend uses these real forecast temperatures to draw the per-city trend graph.
+
+The forecast response is cached on the server for 5 minutes, using the same in-memory cache as current weather.
+
+---
+
+## Bonus features
+
+### Dark mode
+
+The dashboard and login screen support light and dark themes.
+
+Theme preference is stored in the browser and follows the system color scheme until the user chooses a theme with the toggle in the header (or on the login screen).
+
+### Comfort Index unit tests
+
+The existing Comfort Index calculation is covered by unit tests. The tests assert the current scoring behaviour (weights, ideal values, rounding, and clamping) and do not change the formula.
+
+Run the tests from the backend folder:
+
+```bash
+cd server
+npm test
+```
+
+### Frontend sorting and filtering
+
+City cards can be searched, filtered, and sorted on the frontend without changing the backend ranking.
+
+Available controls:
+
+* Search by city name
+* Sort by comfort rank, comfort score, temperature, or name
+* Filter by weather condition
+* Minimum comfort score
+
+Backend ranks stay on each card. The summary card still shows the overall #1 city from the API.
+
+### Temperature trend graph
+
+Each city card shows a 5-day temperature trend.
+
+The graph uses the OpenWeatherMap forecast API through the backend. No mock temperature data is used.
+
 ---
 
 ## Responsive UI
@@ -398,6 +471,9 @@ The main dashboard contains:
 * City ranking cards
 * Comfort scores
 * Weather information
+* Sort and filter controls
+* Temperature trend graph per city
+* Dark mode
 * Refresh action
 * Loading state
 * Error state
@@ -450,9 +526,9 @@ The ideal weather values and weights are fixed in the current implementation.
 
 Different users may have different opinions about what comfortable weather means.
 
-### Current weather only
+### Current weather plus short-range forecast
 
-The application currently uses current weather conditions rather than historical weather or forecast data.
+Rankings still use current weather conditions. Temperature trend graphs use the OpenWeatherMap 5-day / 3-hour forecast, not historical observations.
 
 ### OpenWeatherMap dependency
 
@@ -465,11 +541,8 @@ The application depends on the availability and rate limits of the OpenWeatherMa
 If this were continued beyond the assessment, I would consider:
 
 * Redis for distributed caching
-* Unit tests for the Comfort Index calculation
 * More configurable Comfort Index preferences
-* Frontend sorting/filtering
-* Weather history and charts
-* Forecast data
+* Historical weather observations
 * Production deployment
 * CI/CD pipeline
 

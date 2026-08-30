@@ -1,6 +1,8 @@
 import { CloudSun, LogOut, RefreshCw } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 
+import { ThemeToggle } from "./ThemeToggle";
+
 interface HeaderProps {
   cityCount: number;
   onRefresh: () => void;
@@ -59,6 +61,8 @@ export function Header({
                 Cities
               </p>
             </div>
+
+            <ThemeToggle />
 
             {/* Refresh */}
             <button

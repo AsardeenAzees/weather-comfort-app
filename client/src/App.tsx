@@ -8,7 +8,7 @@ import { LoginScreen } from "./components/auth/LoginScreen";
 import { SummaryCard } from "./components/SummaryCard";
 import { WeatherGrid } from "./components/WeatherGrid";
 
-import { fetchWeather } from "./services/weatherApi";
+import { clearForecastCache, fetchWeather } from "./services/weatherApi";
 import type { CityWeather } from "./types/weather";
 
 function App() {
@@ -26,6 +26,7 @@ function App() {
     try {
       setLoading(true);
       setError("");
+      clearForecastCache();
 
       const response = await fetchWeather(getAccessTokenSilently);
 
@@ -58,7 +59,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Header
         cityCount={cities.length}
         onRefresh={loadWeather}
@@ -81,7 +82,7 @@ function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
           <p>
             Weather data by OpenWeatherMap · Comfort score calculated
