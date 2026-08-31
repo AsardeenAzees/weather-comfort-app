@@ -10,7 +10,7 @@ function calculateTemperatureScore(temperature: number): number {
 
   const difference = Math.abs(temperature - idealTemperature);
 
-  return Math.max(0, 100 - difference * 5);
+  return Math.max(0, 100 - difference);
 }
 
 function calculateHumidityScore(humidity: number): number {
@@ -18,7 +18,7 @@ function calculateHumidityScore(humidity: number): number {
 
   const difference = Math.abs(humidity - idealHumidity);
 
-  return Math.max(0, 100 - difference * 2);
+  return Math.max(0, 100 - difference);
 }
 
 function calculateWindScore(windSpeed: number): number {
@@ -26,7 +26,7 @@ function calculateWindScore(windSpeed: number): number {
 
   const difference = Math.abs(windSpeed - idealWindSpeed);
 
-  return Math.max(0, 100 - difference * 15);
+  return Math.max(0, 100 - difference);
 }
 
 function calculateCloudinessScore(cloudiness: number): number {
