@@ -2,29 +2,15 @@ import { Router } from "express";
 import { getForecast, getWeather } from "../services/weatherService";
 import { calculateComfortIndex } from "../utils/comfortIndex";
 import { getCityIds } from "../services/cityService";
-import { getCacheStatus } from "../cache/weatherCache";
 
 import { validateAccessToken } from "../middleware/authMiddleware";
 
 const router = Router();
 
-router.get("/cache", validateAccessToken, async (req, res) => {
-  const cityIds = getCityIds();
-
-  const status = cityIds.map((cityId) => ({
-    cityId,
-    status: getCacheStatus(cityId),
-  }));
-
-  res.json({
-    success: true,
-    cacheDuration: "5 minutes",
-    data: status,
-  });
-});
-
+// Get forecast data for a selected city
 router.get("/:cityId/forecast", validateAccessToken, async (req, res) => {
   try {
+    // City ID comes from the URL
     const cityId = String(req.params.cityId);
     const cityIds = getCityIds();
 
@@ -36,6 +22,7 @@ router.get("/:cityId/forecast", validateAccessToken, async (req, res) => {
       return;
     }
 
+    // Get forecast data using the selected city
     const forecast = await getForecast(cityId);
 
     res.json({
@@ -43,6 +30,8 @@ router.get("/:cityId/forecast", validateAccessToken, async (req, res) => {
       data: {
         cityId: forecast.city.id,
         cityName: forecast.city.name,
+
+        // Date and time come from the weather API
         points: forecast.list.map((point) => ({
           time: point.dt_txt,
           timestamp: point.dt,
@@ -60,15 +49,18 @@ router.get("/:cityId/forecast", validateAccessToken, async (req, res) => {
   }
 });
 
+// Get current weather and comfort ranking for all cities
 router.get("/", validateAccessToken, async (req, res) => {
   try {
-
+    // Get the cities configured in the system
     const cityIds = getCityIds();
 
     const results = await Promise.all(
       cityIds.map(async (cityId) => {
+        // Get current weather for the city
         const weather = await getWeather(cityId);
 
+        // Calculate the comfort score from the weather values
         const comfortScore = calculateComfortIndex({
           temperature: weather.main.temp,
           humidity: weather.main.humidity,
@@ -89,13 +81,16 @@ router.get("/", validateAccessToken, async (req, res) => {
       })
     );
 
+    // Highest comfort score comes first
     results.sort((a, b) => b.comfortScore - a.comfortScore);
 
+    // Add ranking after sorting
     const rankedResults = results.map((city, index) => ({
       rank: index + 1,
       ...city,
     }));
 
+    // Send the final results to the client
     res.json({
       success: true,
       data: rankedResults,
