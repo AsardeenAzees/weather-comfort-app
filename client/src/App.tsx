@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 
+import { DashboardHeading } from "./components/DashboardHeading";
 import { ErrorState } from "./components/ErrorState";
 import { Header } from "./components/Header";
 import { LoadingState } from "./components/LoadingState";
@@ -67,6 +68,8 @@ function App() {
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <DashboardHeading />
+
         {loading ? (
           <LoadingState />
         ) : error ? (
