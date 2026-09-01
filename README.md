@@ -1,3 +1,10 @@
+## Submission
+
+GitHub Repository:
+https://github.com/AsardeenAzees/weather-comfort-app
+
+Screen Recording:
+Available through the Google Drive link provided with the assessment submission.
 
 # Weather Comfort Analytics
 
