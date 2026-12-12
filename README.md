@@ -1,14 +1,6 @@
-## Submission
-
-GitHub Repository:
-https://github.com/AsardeenAzees/weather-comfort-app
-
-Screen Recording:
-Available through the Google Drive link provided with the assessment submission.
-
 # Weather Comfort Analytics
 
-A full-stack weather analytics application built for the Fidenz Trainee Software Engineer assessment.
+A full-stack weather analytics application designed to analyze and rank cities based on their current weather comfort conditions.
 
 The application fetches current weather data for a set of cities, calculates a custom Comfort Index for each city, ranks the cities based on the score, and displays the results through a responsive React interface.
 
@@ -85,7 +77,7 @@ weather-comfort-app/
 ├── cities.json
 ├── .gitignore
 └── README.md
-````
+```
 
 ## How it works
 
@@ -244,7 +236,7 @@ Cache HIT ─────→ Return cached weather
 
 This avoids making an external OpenWeatherMap request every time the dashboard is refreshed.
 
-For this assignment I used an in-memory cache because the application is running as a single backend process and the requirement is relatively small.
+I used an in-memory cache because the application is running as a single backend process and the current application does not require a distributed caching solution.
 
 ### Cache status
 
@@ -503,7 +495,7 @@ The application depends on the availability and rate limits of the OpenWeatherMa
 
 ## Possible Improvements
 
-If this were continued beyond the assessment, I would consider:
+Future improvements to the application could include:
 
 * Redis for distributed caching
 * More configurable Comfort Index preferences
